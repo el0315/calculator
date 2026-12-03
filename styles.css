@@ -1,0 +1,46 @@
+* {
+  border: 0;
+  margin: 0;
+  outline: 1px solid blue;
+  font-family: monospace;
+}
+
+.main-title {
+  text-align: center;
+  margin-top: 50px;
+  margin-bottom: 20px;
+}
+
+button {
+  cursor: pointer;
+}
+
+.calculator-main-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 200px;
+  margin: auto;
+  padding: 20px;
+}
+
+.input-display {
+  font-size: 30px;
+  text-align: end;
+  padding-right: 10px;
+  margin: auto;
+}
+
+.number-button,
+.operator-button {
+  font-size: 20px;
+  padding: 12px;
+  margin: 3px;
+}
+
+.button-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
