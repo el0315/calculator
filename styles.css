@@ -32,15 +32,16 @@ button {
   margin: auto;
 }
 
-.number-button,
-.operator-button {
-  font-size: 20px;
-  padding: 12px;
-  margin: 3px;
-}
-
 .button-row {
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+.number-button,
+.operator-button {
+  border-radius: 6px;
+  font-size: 20px;
+  padding: 12px;
+  margin: 3px;
 }
