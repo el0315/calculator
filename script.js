@@ -1,6 +1,6 @@
 ERROR_TEXT = "Nice try ;)";
 MAX_NUM_LENGTH = 14;
-MAX_DECIMALS = 8;
+MAX_DECIMALS = 6;
 
 let expression = { num1: "", operator: "", num2: "" };
 
@@ -121,7 +121,7 @@ function updateDisplay(content) {
       display.innerText = `${expression.num1} ${expression.operator} ${expression.num2}`;
     } else display.innerText = content;
   } else display.innerText = ERROR_TEXT;
-  console.table(expression);
+  // console.table(expression);
 }
 
 //Clear expression and display on clear button press
