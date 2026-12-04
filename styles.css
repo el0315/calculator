@@ -2,17 +2,30 @@
   border: 0;
   margin: 0;
   outline: 1px solid blue;
-  font-family: monospace;
+}
+
+body {
+  background-color: rgb(206, 202, 202);
 }
 
 .main-title {
   text-align: center;
   margin-top: 50px;
   margin-bottom: 20px;
+  font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
 }
 
 button {
   cursor: pointer;
+  font-family: monospace;
+}
+
+button:hover {
+  background-color: gray;
+}
+
+button:active {
+  background-color: rgb(80, 80, 80);
 }
 
 .calculator-main-container {
@@ -25,11 +38,20 @@ button {
   padding: 20px;
 }
 
+.clear-button {
+  border-radius: 6px;
+  font-size: 14px;
+  padding: 2px;
+  margin-left: 122px;
+}
+
 .input-display {
-  font-size: 30px;
+  font-size: 24px;
   text-align: end;
   padding-right: 10px;
+  letter-spacing: -0.05em;
   margin: auto;
+  font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
 }
 
 .button-row {
