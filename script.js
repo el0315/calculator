@@ -62,6 +62,7 @@ function handleButtonPress(event) {
       updateOperation("num1", (expression.num1 += value));
       updateDisplay();
     } else if (
+      Number(expression.num1) &&
       button.classList.contains("operator-button") &&
       !button.classList.contains("equals-button")
     ) {
@@ -144,7 +145,7 @@ function operate(operationFunction) {
     expression.operator = "";
     expression.num2 = "";
     updateDisplay();
-  } else if (expression.num1 && expression.operator && expression.num2) {
+  } else if (Number(expression.num1) && expression.operator && Number(expression.num2)) {
     const result = operationFunction(expression.num1, expression.num2);
     const roundedResult = Number(
       Math.round(result + "e" + MAX_DECIMALS) + "e-" + MAX_DECIMALS,
