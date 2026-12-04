@@ -2,7 +2,7 @@ ERROR_TEXT = "Nice try ;)";
 MAX_NUM_LENGTH = 14;
 MAX_DECIMALS = 8;
 
-let expression = { num1: "", num2: "", operator: "" };
+let expression = { num1: "", operator: "", num2: "" };
 
 const operationFunctions = {
   "+": (num1, num2) => Number(num1) + Number(num2),
@@ -115,9 +115,12 @@ function updateOperation(key, value) {
 
 //Update display based on expression or provided content
 function updateDisplay(content) {
-  if (expression.num1 || expression.operator || expression.num2) {
-    display.innerText = `${expression.num1} ${expression.operator} ${expression.num2}`;
-  } else display.innerText = content;
+  if (expression.num1 !== ERROR_TEXT) {
+    if (expression.num1 || expression.operator || expression.num2) {
+      display.innerText = `${expression.num1} ${expression.operator} ${expression.num2}`;
+    } else display.innerText = content;
+  } else display.innerText = ERROR_TEXT;
+  console.table(expression);
 }
 
 //Clear expression and display on clear button press
@@ -136,12 +139,17 @@ equalsButton.addEventListener("click", () =>
 
 //Evaluate expression given the retured operation function
 function operate(operationFunction) {
-  if (expression.num1 && expression.operator && expression.num2) {
+  if (expression.operator === "÷" && Number(expression.num2) === 0) {
+    expression.num1 = ERROR_TEXT;
+    expression.operator = "";
+    expression.num2 = "";
+    updateDisplay();
+  } else if (expression.num1 && expression.operator && expression.num2) {
     const result = operationFunction(expression.num1, expression.num2);
     const roundedResult = Number(
       Math.round(result + "e" + MAX_DECIMALS) + "e-" + MAX_DECIMALS,
     );
-    expression.num1 = roundedResult;
+    expression.num1 = `${roundedResult}`;
     expression.operator = "";
     expression.num2 = "";
     updateDisplay();
