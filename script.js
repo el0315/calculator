@@ -1,5 +1,6 @@
 ERROR_TEXT = "Nice try ;)";
-MAX_DECIMALS = 4;
+MAX_NUM_LENGTH = 14;
+MAX_DECIMALS = 8;
 
 let expression = { num1: "", num2: "", operator: "" };
 
@@ -17,21 +18,28 @@ const operationFunctions = {
 };
 
 const display = document.querySelector(".input-display");
-const buttons = document.querySelectorAll("button");
-buttons.forEach((button) =>
-  button.addEventListener("click", handleButtonPress),
-);
+
+document.querySelectorAll("button").forEach((btn) => {
+  btn.addEventListener("click", handleButtonPress);
+});
 
 //Prevent multiple decimals and overflowing display
 function getValue(buttonLabel) {
-  if (buttonLabel !== ".") {
-    return buttonLabel;
-  } else if (buttonLabel === ".") {
-    if (expression.num2 === "" && !String(expression.num1).includes(".")) {
+  if (
+    `${expression.num1} ${expression.operator} ${expression.num2}`.length <
+    MAX_NUM_LENGTH
+  ) {
+    if (buttonLabel !== ".") {
       return buttonLabel;
-    } else if (expression.operator !== "" && !expression.num2.includes(".")) {
-      return buttonLabel;
-    } else return "";
+    } else if (buttonLabel === ".") {
+      if (expression.num2 === "" && !String(expression.num1).includes(".")) {
+        return buttonLabel;
+      } else if (expression.operator !== "" && !expression.num2.includes(".")) {
+        return buttonLabel;
+      } else return "";
+    }
+  } else {
+    return "";
   }
 }
 
