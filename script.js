@@ -1,12 +1,14 @@
+ERROR_TEXT = "Nice try ;)";
+
 let operation = { num1: "", num2: "", operator: "" };
 
-const operations = {
-  add: (num1, num2) => Number(num1) + Number(num2),
-  subtract: (num1, num2) => Number(num1) - Number(num2),
-  multiply: (num1, num2) => Number(num1) * Number(num2),
-  divide: (num1, num2) => {
+const operationFunctions = {
+  "+": (num1, num2) => Number(num1) + Number(num2),
+  "-": (num1, num2) => Number(num1) - Number(num2),
+  "×": (num1, num2) => Number(num1) * Number(num2),
+  "÷": (num1, num2) => {
     if (Number(num2) === 0) {
-      return "Nice try!";
+      return ERROR_TEXT;
     } else {
       return Number(num1) / Number(num2);
     }
@@ -32,7 +34,7 @@ function handleButtonPress(event) {
     }
 
     //Allow num1 to be appended or enter an operator
-  } else if (operation.operator === "") {
+  } else if (operation.num1 !== ERROR_TEXT && operation.operator === "") {
     if (button.classList.contains("number-button")) {
       updateOperation("num1", (operation.num1 += value));
       updateDisplay();
@@ -58,20 +60,34 @@ function handleButtonPress(event) {
       updateOperation("num2", (operation.num2 += value));
       updateDisplay();
     }
+
+    //If second operator pressed after full operation present, evaluate and update operation/display
+  }
+  if (operation.num1 && operation.operator && operation.num2) {
+    if (
+      button.classList.contains("operator-button") &&
+      !button.classList.contains("equals-button")
+    ) {
+      operate(operationFunctions[operation.operator]);
+      updateOperation("operator", value);
+      updateDisplay(value)
+    }
   }
 }
 
 function updateOperation(key, value) {
   operation[key] = value;
-  console.table(operation);
 }
 
+//Update display based on operation or provided content
 function updateDisplay(content) {
   if (operation.num1 || operation.operator || operation.num2) {
     display.innerText = `${operation.num1} ${operation.operator} ${operation.num2}`;
   } else display.innerText = content;
 }
 
+
+//Clear operation and display on clear button press
 const clearButton = document.querySelector(".clear-button");
 clearButton.addEventListener("click", () => {
   operation.num1 = "";
@@ -81,9 +97,17 @@ clearButton.addEventListener("click", () => {
 });
 
 const equalsButton = document.querySelector(".equals-button");
-equalsButton.addEventListener("click", operate);
-function operate() {
+equalsButton.addEventListener("click", () =>
+  operate(operationFunctions[operation.operator]),
+);
+
+//Evaluate operation given the retured operation function
+function operate(operationFunction) {
   if (operation.num1 && operation.operator && operation.num2) {
-    console.log(operations.add(operation.num1, operation.num2));
+    const result = operationFunction(operation.num1, operation.num2);
+    operation.num1 = result;
+    operation.operator = "";
+    operation.num2 = "";
+    updateDisplay();
   }
 }
