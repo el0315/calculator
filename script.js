@@ -80,11 +80,10 @@ function handleOperatorButtonPress(event) {
 
 function getNumberValue(num) {
   if (Number.isFinite(Number(num))) {
+    //If the number is 0, overwrite it; otherwise, append to it
     if (expression.num1 === "0" || expression.num2 === "0") {
-      console.log("1")
       return num;
     } else if (expression.operator === "") {
-      console.log("2")
       return (expression.num1 += num);
     } else {
       return (expression.num2 += num);
@@ -93,7 +92,15 @@ function getNumberValue(num) {
 }
 
 function evaluateExpression() {
-  if (expression.num1 && expression.operator && expression.num2) {
+  if (expression.operator === "÷" && expression.num2 === "0") {
+    result = ERROR_TEXT
+    updateExpression("num1", "0");
+    updateExpression("num2", "");
+    updateExpression("operator", "");
+    canUpdateNow = { num1: true, operator: true, num2: false };
+    updateDisplay(ERROR_TEXT);    
+
+  } else if (expression.num1 && expression.operator && expression.num2) {
     result = operationFunctions[expression.operator](
       expression.num1,
       expression.num2,
