@@ -2,7 +2,17 @@ ERROR_TEXT = "Nice try ;)";
 MAX_NUM_LENGTH = 14;
 MAX_DECIMALS = 6;
 
-let expression = { num1: "", operator: "", num2: "" };
+let expression = {
+  num1: "0",
+  operator: "",
+  num2: "",
+};
+
+function getExpressionString() {
+  return `${expression.num1} ${expression.operator} ${expression.num2}`;
+}
+
+let canUpdateNow = { num1: true, operator: true, num2: false };
 
 const operationFunctions = {
   "+": (num1, num2) => Number(num1) + Number(num2),
@@ -18,141 +28,121 @@ const operationFunctions = {
 };
 
 const display = document.querySelector(".input-display");
-
-document.querySelectorAll("button").forEach((btn) => {
-  btn.addEventListener("click", handleButtonPress);
-});
-
-//Prevent multiple decimals and overflowing display
-function getValue(buttonLabel) {
-  if (
-    `${expression.num1} ${expression.operator} ${expression.num2}`.length <
-    MAX_NUM_LENGTH
-  ) {
-    if (buttonLabel !== ".") {
-      return buttonLabel;
-    } else if (buttonLabel === ".") {
-      if (expression.num2 === "" && !String(expression.num1).includes(".")) {
-        return buttonLabel;
-      } else if (expression.operator !== "" && !expression.num2.includes(".")) {
-        return buttonLabel;
-      } else return "";
-    }
-  } else {
-    return "";
-  }
-}
-
-function handleButtonPress(event) {
-  const button = event.target.closest("button");
-  const buttonLabel = button.innerText;
-  const value = getValue(buttonLabel);
-
-  //Must enter num1 first
-  if (expression.num1 === "") {
-    if (!button.classList.contains("number-button")) {
-    } else {
-      updateOperation("num1", value);
-      updateDisplay(value);
-    }
-
-    //Allow num1 to be appended or enter an operator
-  } else if (expression.num1 !== ERROR_TEXT && expression.operator === "") {
-    if (button.classList.contains("number-button")) {
-      updateOperation("num1", (expression.num1 += value));
-      updateDisplay();
-    } else if (
-      Number(expression.num1) &&
-      button.classList.contains("operator-button") &&
-      !button.classList.contains("equals-button")
-    ) {
-      updateOperation("operator", value);
-      updateDisplay(value);
-    }
-
-    //Allow num2 to be entered only if operator present
-  } else if (expression.operator !== "" && expression.num2 === "") {
-    if (!button.classList.contains("number-button")) {
-    } else {
-      updateOperation("num2", value);
-      updateDisplay(value);
-    }
-
-    //Allow num2 to be appended
-  } else if (expression.num2 !== "") {
-    if (button.classList.contains("number-button")) {
-      updateOperation("num2", (expression.num2 += value));
-      updateDisplay();
-    }
-  }
-
-  //If second operator pressed after all but num2 present, update the operator
-  if (expression.num1 && expression.operator && !expression.num2) {
-    if (
-      button.classList.contains("operator-button") &&
-      !button.classList.contains("equals-button")
-    ) {
-      updateOperation("operator", value);
-      updateDisplay();
-    }
-  }
-
-  //If second operator pressed after full expression present, evaluate and update operation/display
-  if (expression.num1 && expression.operator && expression.num2) {
-    if (
-      button.classList.contains("operator-button") &&
-      !button.classList.contains("equals-button")
-    ) {
-      operate(operationFunctions[expression.operator]);
-      updateOperation("operator", value);
-      updateDisplay();
-    }
-  }
-}
-
-function updateOperation(key, value) {
-  expression[key] = value;
-}
-
-//Update display based on expression or provided content
 function updateDisplay(content) {
-  if (expression.num1 !== ERROR_TEXT) {
-    if (expression.num1 || expression.operator || expression.num2) {
-      display.innerText = `${expression.num1} ${expression.operator} ${expression.num2}`;
-    } else display.innerText = content;
-  } else display.innerText = ERROR_TEXT;
+  display.innerText = content;
+  // console.table(canUpdateNow);
+}
+
+const numberButtons = document.querySelectorAll(".number-button");
+numberButtons.forEach((btn) =>
+  btn.addEventListener("click", handleNumberButtonPress),
+);
+
+const operatorButtons = document.querySelectorAll(".operator-button");
+operatorButtons.forEach((btn) =>
+  btn.addEventListener("click", handleOperatorButtonPress),
+);
+
+function handleNumberButtonPress(event) {
+  const numberButton = event.target.closest(".number-button");
+  const numberButtonLabel = numberButton.innerText;
+  const value = getNumberValue(numberButtonLabel);
+
+  if (canUpdateNow.num1) {
+    updateExpression("num1", value);
+  } else if (canUpdateNow.num2) {
+    updateExpression("num2", value);
+    canUpdateNow.num1 = false;
+    canUpdateNow.operator = false;
+  } else if (canUpdateNow.operator) {
+    updateExpression("operator", decimalValue);
+    canUpdateNow.num2 = true;
+  }
+  updateDisplay(getExpressionString());
+}
+
+function handleOperatorButtonPress(event) {
+  const operatorButton = event.target.closest(".operator-button");
+  const operatorButtonValue = operatorButton.innerText;
+
+  if (canUpdateNow.operator) {
+    updateExpression("operator", operatorButtonValue);
+    canUpdateNow.num1 = false;
+    canUpdateNow.num2 = true;
+  }
+
+  if (expression.num2) {
+    evaluateExpression();
+  }
+
+  updateDisplay(getExpressionString());
+}
+
+function getNumberValue(num) {
+  if (Number.isFinite(Number(num))) {
+    if (expression.num1 === "0" || expression.num2 === "0") {
+      console.log("1")
+      return num;
+    } else if (expression.operator === "") {
+      console.log("2")
+      return (expression.num1 += num);
+    } else {
+      return (expression.num2 += num);
+    }
+  }
+}
+
+function evaluateExpression() {
+  if (expression.num1 && expression.operator && expression.num2) {
+    result = operationFunctions[expression.operator](
+      expression.num1,
+      expression.num2,
+    );
+    //Round to max decimals, drop trailing zeroes, then convert back to string
+    result = String(Number(result.toFixed(MAX_DECIMALS)));
+    updateExpression("num1", result);
+    updateExpression("num2", "");
+    updateExpression("operator", "");
+    canUpdateNow = { num1: true, operator: true, num2: false };
+    updateDisplay(getExpressionString());
+  }
+}
+
+function updateExpression(key, value) {
+  expression[key] = value;
   // console.table(expression);
 }
 
-//Clear expression and display on clear button press
+//Handle allowed decimal inputs
+function canAddDecimal(num) {
+  if (String(num).includes(".")) {
+    return false;
+  } else return true;
+}
+
+const decimalButton = document.querySelector(".decimal-button");
+const decimalValue = decimalButton.innerText;
+decimalButton.addEventListener("click", () => {
+  if (canUpdateNow.num1 && canAddDecimal(expression.num1)) {
+    updateExpression("num1", (expression.num1 += decimalValue));
+  } else if (canUpdateNow.num2 && canAddDecimal(expression.num2)) {
+    updateExpression("num2", (expression.num2 += decimalValue));
+  } else {
+  }
+  updateDisplay(getExpressionString());
+});
+
+//Clear display and reset expression
 const clearButton = document.querySelector(".clear-button");
 clearButton.addEventListener("click", () => {
-  expression.num1 = "";
-  expression.operator = "";
-  expression.num2 = "";
-  updateDisplay(0);
+  updateExpression("num1", "0");
+  updateExpression("operator", "", updateExpression("num2", ""));
+  updateDisplay(getExpressionString());
+  canUpdateNow = { num1: true, operator: true, num2: false };
 });
 
 const equalsButton = document.querySelector(".equals-button");
-equalsButton.addEventListener("click", () =>
-  operate(operationFunctions[expression.operator]),
-);
+equalsButton.addEventListener("click", evaluateExpression);
 
-//Evaluate expression given the retured operation function
-function operate(operationFunction) {
-  if (expression.operator === "÷" && Number(expression.num2) === 0) {
-    expression.num1 = ERROR_TEXT;
-    expression.operator = "";
-    expression.num2 = "";
-    updateDisplay();
-  } else if (Number(expression.num1) && expression.operator && Number(expression.num2)) {
-    const result = operationFunction(expression.num1, expression.num2);
-    const roundedResult = Number(
-      Math.round(result + "e" + MAX_DECIMALS) + "e-" + MAX_DECIMALS,
-    );
-    expression.num1 = `${roundedResult}`;
-    expression.operator = "";
-    expression.num2 = "";
-    updateDisplay();
-  }
-}
+//Initial display update
+updateDisplay(getExpressionString());
