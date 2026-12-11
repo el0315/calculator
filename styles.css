@@ -6,7 +6,7 @@
 }
 
 body {
-  background-color: rgb(206, 202, 202);
+  background-color: rgb(141, 140, 140);
 }
 
 .main-title {
@@ -69,7 +69,7 @@ button:active {
   margin-top: 4px;
   font-family: monospace;
   border-radius: 6px;
-  background-color: whitesmoke;
+  background-color: rgb(206, 202, 202);
 }
 
 .button-row {
@@ -88,6 +88,12 @@ button:active {
   margin: 7px;
   color: black;
 }
+
+.number-button,
+.decimal-button {
+  background-color: rgb(206, 202, 202);
+}
+
 .operator-button,
 .equals-button {
   background-color: rgb(206, 90, 48);
