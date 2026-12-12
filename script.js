@@ -1,3 +1,10 @@
+let expression = {
+  num1: "0",
+  operator: "",
+  num2: "",
+};
+let canUpdateNow = { num1: true, operator: true, num2: false };
+
 const ERROR_TEXT = "Nice try ;)";
 const MAX_NUM_LENGTH = 14;
 const MAX_DECIMALS = 6;
@@ -8,19 +15,6 @@ const keysToOperators = {
   "-": "-",
   "+": "+",
 };
-
-let expression = {
-  num1: "0",
-  operator: "",
-  num2: "",
-};
-
-function getExpressionString() {
-  return `${expression.num1} ${expression.operator} ${expression.num2}`;
-}
-
-let canUpdateNow = { num1: true, operator: true, num2: false };
-
 const operationFunctions = {
   "+": (num1, num2) => Number(num1) + Number(num2),
   "-": (num1, num2) => Number(num1) - Number(num2),
@@ -33,22 +27,39 @@ const operationFunctions = {
     }
   },
 };
-
 const display = document.querySelector(".input-display");
+const numberButtons = document.querySelectorAll(".number-button");
+const operatorButtons = document.querySelectorAll(".operator-button");
+const decimalButton = document.querySelector(".decimal-button");
+const decimalValue = decimalButton.innerText;
+const clearButton = document.querySelector(".clear-button");
+const backspaceButton = document.querySelector(".backspace-button");
+const equalsButton = document.querySelector(".equals-button");
+
+function getExpressionString() {
+  return `${expression.num1} ${expression.operator} ${expression.num2}`;
+}
+
 function updateDisplay(content) {
   display.innerText = content;
   // console.table(canUpdateNow);
 }
 
-const numberButtons = document.querySelectorAll(".number-button");
-numberButtons.forEach((btn) =>
-  btn.addEventListener("click", handleNumericInput),
-);
-
-const operatorButtons = document.querySelectorAll(".operator-button");
-operatorButtons.forEach((btn) =>
-  btn.addEventListener("click", handleOperatorInput),
-);
+function getCanUpdateNow() {
+  if (expression.num1 && expression.operator && expression.num2) {
+    canUpdateNow.num2 = true;
+    canUpdateNow.operator = false;
+    canUpdateNow.num1 = false;
+  } else if (expression.num1 && expression.operator && !expression.num2) {
+    canUpdateNow.num2 = true;
+    canUpdateNow.operator = true;
+    canUpdateNow.num1 = false;
+  } else if (expression.num1 && !expression.operator && !expression.num2) {
+    canUpdateNow.num2 = false;
+    canUpdateNow.operator = true;
+    canUpdateNow.num1 = true;
+  }
+}
 
 function handleNumericInput(event) {
   let value;
@@ -150,32 +161,11 @@ function evaluateExpression(source) {
   }
 }
 
-//Handle allowed decimal inputs
 function canAddDecimal(num) {
   if (String(num).includes(".") || expression.num1 === ERROR_TEXT) {
     return false;
   } else return true;
 }
-
-function getCanUpdateNow() {
-  if (expression.num1 && expression.operator && expression.num2) {
-    canUpdateNow.num2 = true;
-    canUpdateNow.operator = false;
-    canUpdateNow.num1 = false;
-  } else if (expression.num1 && expression.operator && !expression.num2) {
-    canUpdateNow.num2 = true;
-    canUpdateNow.operator = true;
-    canUpdateNow.num1 = false;
-  } else if (expression.num1 && !expression.operator && !expression.num2) {
-    canUpdateNow.num2 = false;
-    canUpdateNow.operator = true;
-    canUpdateNow.num1 = true;
-  }
-}
-
-const decimalButton = document.querySelector(".decimal-button");
-const decimalValue = decimalButton.innerText;
-decimalButton.addEventListener("click", addDecimal);
 
 function addDecimal() {
   if (canUpdateNow.num1 && canAddDecimal(expression.num1)) {
@@ -186,16 +176,6 @@ function addDecimal() {
   }
   updateDisplay(getExpressionString());
 }
-
-//Clear display and reset expression
-const clearButton = document.querySelector(".clear-button");
-clearButton.addEventListener("click", () => {
-  expression.num1 = "0";
-  expression.operator = "";
-  expression.num2 = "";
-  updateDisplay(getExpressionString());
-  getCanUpdateNow();
-});
 
 function backspace() {
   if (expression.num1 && expression.operator && expression.num2) {
@@ -216,15 +196,24 @@ function backspace() {
   getCanUpdateNow();
 }
 
-const backspaceButton = document.querySelector(".backspace-button");
+numberButtons.forEach((btn) =>
+  btn.addEventListener("click", handleNumericInput),
+);
+operatorButtons.forEach((btn) =>
+  btn.addEventListener("click", handleOperatorInput),
+);
+decimalButton.addEventListener("click", addDecimal);
+clearButton.addEventListener("click", () => {
+  expression.num1 = "0";
+  expression.operator = "";
+  expression.num2 = "";
+  updateDisplay(getExpressionString());
+  getCanUpdateNow();
+});
 backspaceButton.addEventListener("click", backspace);
-
-const equalsButton = document.querySelector(".equals-button");
 equalsButton.addEventListener("click", () =>
   evaluateExpression("equalsButton"),
 );
-
-//Handle keyboard inputs
 document.addEventListener("keydown", (event) => {
   const key = event.key;
   if (NUMBERS.includes(key)) {
@@ -239,5 +228,6 @@ document.addEventListener("keydown", (event) => {
     evaluateExpression("equalsButton")
   }
 });
+
 
 updateDisplay(getExpressionString());
