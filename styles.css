@@ -90,8 +90,8 @@ button:active {
 }
 
 .backspace-button,
-.clear-button,
-.number-button,
+.clear-button, n 
+ .number-button,
 .decimal-button {
   background-color: rgb(206, 202, 202);
 }
